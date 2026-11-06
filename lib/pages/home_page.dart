@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'recipe_search_page.dart';
+
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
 
@@ -31,6 +33,14 @@ class HomePage extends StatelessWidget {
               ElevatedButton(
                 onPressed: () {},
                 child: const Text('Começar'),
+              ),
+              const SizedBox(height: 12),
+              OutlinedButton.icon(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const RecipeSearchPage()),
+                ),
+                icon: const Icon(Icons.search),
+                label: const Text('Pesquisar receitas'),
               ),
             ],
           ),
