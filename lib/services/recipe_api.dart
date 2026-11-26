@@ -5,7 +5,6 @@ import 'package:http/http.dart' as http;
 
 import '../models/recipe.dart';
 
-/// Erro com mensagem compreensível para o usuário.
 sealed class RecipeApiException implements Exception {
   const RecipeApiException(this.message);
   final String message;
@@ -14,13 +13,10 @@ sealed class RecipeApiException implements Exception {
   String toString() => '$runtimeType: $message';
 }
 
-/// Sem conexão, DNS, timeout etc.
 class NetworkException extends RecipeApiException {
-  const NetworkException()
-      : super('Verifique sua conexão e tente novamente.');
+  const NetworkException() : super('Verifique sua conexão e tente novamente.');
 }
 
-/// Servidor respondeu com status diferente de 2xx.
 class HttpStatusException extends RecipeApiException {
   const HttpStatusException(this.statusCode)
       : super('O servidor respondeu com um erro ($statusCode). '
@@ -28,19 +24,12 @@ class HttpStatusException extends RecipeApiException {
   final int statusCode;
 }
 
-/// Corpo da resposta não é o JSON esperado.
 class InvalidResponseException extends RecipeApiException {
   const InvalidResponseException()
       : super('Recebemos dados em um formato inesperado. '
             'Tente novamente mais tarde.');
 }
 
-/// Acesso à API DummyJSON Recipes.
-///
-/// Listagem e pesquisa são remotas. Os objetos retornados por elas já trazem
-/// todos os campos usados no detalhe, então a tela de detalhe reaproveita o
-/// [Recipe] recebido em vez de chamar `/recipes/{id}` (evita uma requisição
-/// extra e um segundo estado de carregamento).
 class RecipeApi {
   RecipeApi({http.Client? client, this.timeout = const Duration(seconds: 15)})
       : _client = client ?? http.Client();
@@ -50,13 +39,11 @@ class RecipeApi {
   final http.Client _client;
   final Duration timeout;
 
-  /// Conjunto de receitas exibido na tela principal (`limit=0` = todas).
   Future<List<Recipe>> fetchRecipes() =>
       _getRecipes(Uri.parse('$baseUrl/recipes').replace(
         queryParameters: {'limit': '0'},
       ));
 
-  /// Pesquisa remota por nome. [term] já deve vir validado/normalizado.
   Future<List<Recipe>> searchRecipes(String term) =>
       _getRecipes(Uri.parse('$baseUrl/recipes/search').replace(
         queryParameters: {'q': term},
@@ -71,8 +58,6 @@ class RecipeApi {
     } on http.ClientException {
       throw const NetworkException();
     } catch (_) {
-      // SocketException/HandshakeException etc. (dart:io não é usado
-      // diretamente para manter compatibilidade com web).
       throw const NetworkException();
     }
 
@@ -89,7 +74,6 @@ class RecipeApi {
       if (list is! List) {
         throw const FormatException('Campo "recipes" ausente.');
       }
-      // Itens inválidos isolados são ignorados; o restante é exibido.
       final recipes = <Recipe>[];
       for (final item in list) {
         try {

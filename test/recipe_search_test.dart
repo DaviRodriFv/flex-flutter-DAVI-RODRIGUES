@@ -67,7 +67,6 @@ void main() {
       expect(find.text(emptyQueryMessage), findsOneWidget);
       expect(requests.where((u) => u.path == '/recipes/search'), isEmpty);
 
-      // Ao corrigir, o erro some.
       await tester.enterText(searchField, 'stir');
       await tester.pump();
       expect(find.text(emptyQueryMessage), findsNothing);

@@ -5,11 +5,6 @@ import '../services/recipe_api.dart';
 
 enum LoadStatus { idle, loading, success, failure }
 
-/// Estado da listagem principal.
-///
-/// Vive fora da árvore de widgets da tela (criado uma vez no app), então
-/// reconstruções não disparam novas requisições. [load] ignora chamadas
-/// enquanto uma carga está em andamento, evitando cliques repetidos.
 class RecipeListController extends ChangeNotifier {
   RecipeListController(this._api);
 
@@ -24,7 +19,6 @@ class RecipeListController extends ChangeNotifier {
   String? get errorMessage => _errorMessage;
   bool get isLoading => _status == LoadStatus.loading;
 
-  /// Carrega apenas se ainda não carregou (usado na primeira abertura).
   Future<void> ensureLoaded() async {
     if (_status == LoadStatus.idle) await load();
   }

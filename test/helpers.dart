@@ -41,8 +41,6 @@ http.Response jsonResponse(Object body, [int status = 200]) => http.Response(
       headers: {'content-type': 'application/json; charset=utf-8'},
     );
 
-/// API falsa: `/recipes` devolve tudo, `/recipes/search` filtra pelo nome.
-/// [requests] registra as URLs chamadas.
 RecipeApi fakeApi({
   List<Uri>? requests,
   Future<http.Response> Function(http.Request)? override,
@@ -63,7 +61,6 @@ RecipeApi fakeApi({
   );
 }
 
-/// Tela de celular (360x800) para os testes de widget.
 void usePhoneScreen(WidgetTester tester) {
   tester.view.physicalSize = const Size(1080, 2400);
   tester.view.devicePixelRatio = 3;

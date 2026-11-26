@@ -1,8 +1,3 @@
-/// Receita vinda da API DummyJSON (https://dummyjson.com/docs/recipes).
-///
-/// O parse é defensivo: campos ausentes ou com tipo inesperado viram `null`
-/// (ou lista vazia) em vez de quebrar o app. Somente o `id` é obrigatório,
-/// pois é a identidade estável usada na seleção e nos favoritos.
 class Recipe {
   const Recipe({
     required this.id,
@@ -30,7 +25,6 @@ class Recipe {
   final int? cookTimeMinutes;
   final int? servings;
 
-  /// A API pode enviar `4` (int) ou `4.6` (double): guardamos como [num].
   final num? rating;
   final String? difficulty;
   final String? cuisine;
@@ -38,14 +32,11 @@ class Recipe {
   final List<String> mealType;
   final List<String> tags;
 
-  /// Nome para exibição, com alternativa se vier ausente ou vazio.
   String get displayName {
     final n = name?.trim();
     return (n == null || n.isEmpty) ? 'Receita sem nome' : n;
   }
 
-  /// Tempo total só é calculado quando AMBOS os tempos existem.
-  /// Ausência não é tratada como zero.
   int? get totalMinutes {
     final prep = prepTimeMinutes;
     final cook = cookTimeMinutes;
@@ -53,7 +44,6 @@ class Recipe {
     return prep + cook;
   }
 
-  /// Lança [FormatException] se o objeto não tiver um `id` inteiro válido.
   factory Recipe.fromJson(Object? json) {
     if (json is! Map<String, dynamic>) {
       throw const FormatException('Receita não é um objeto JSON.');
@@ -109,8 +99,6 @@ int? _asPositiveInt(Object? v) {
   return (i != null && i > 0) ? i : null;
 }
 
-/// Mantém a ordem original e descarta itens que não sejam texto.
-/// Aceita também uma String única (ex.: `mealType: "Dinner"`).
 List<String> _asStringList(Object? v) {
   if (v is String) {
     final s = _asString(v);

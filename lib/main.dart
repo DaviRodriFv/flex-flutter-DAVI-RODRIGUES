@@ -10,11 +10,9 @@ void main() {
   runApp(const SaboreApp());
 }
 
-/// Raiz do app. Cria as dependências uma única vez e as entrega ao shell.
 class SaboreApp extends StatefulWidget {
   const SaboreApp({super.key, this.api});
 
-  /// Permite injetar uma API falsa nos testes.
   final RecipeApi? api;
 
   @override

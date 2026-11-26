@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// Paleta baseada no Guia Visual do Saborê.
 abstract final class AppColors {
   static const background = Color(0xFFF7F4EE);
   static const surface = Colors.white;

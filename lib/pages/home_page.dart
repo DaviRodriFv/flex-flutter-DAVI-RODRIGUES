@@ -8,8 +8,6 @@ import '../widgets/status_views.dart';
 import 'recipe_detail_page.dart';
 import 'recipe_search_page.dart';
 
-/// RF01/RF02 — Tela principal (aba Explorar): identidade, acesso à pesquisa
-/// e listagem das receitas carregadas da API.
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
 
@@ -51,7 +49,6 @@ class _HomePageState extends State<HomePage> {
         child: ListenableBuilder(
           listenable: controller,
           builder: (context, _) => switch (controller.status) {
-            // Recarga com dados na tela (puxar para atualizar): mantém a lista.
             LoadStatus.loading when controller.recipes.isNotEmpty =>
               RefreshIndicator(
                 onRefresh: controller.load,

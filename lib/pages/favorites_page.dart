@@ -7,7 +7,6 @@ import '../widgets/recipe_card.dart';
 import '../widgets/status_views.dart';
 import 'recipe_detail_page.dart';
 
-/// RF05 — Receitas favoritas da sessão (lidas da fonte única de favoritos).
 class FavoritesPage extends StatelessWidget {
   const FavoritesPage({super.key});
 

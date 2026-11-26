@@ -11,11 +11,9 @@ import 'recipe_detail_page.dart';
 
 enum _SearchStatus { initial, loading, results, empty, error }
 
-/// RF03 — Pesquisa remota por nome (`/recipes/search?q=`).
 class RecipeSearchPage extends StatefulWidget {
   const RecipeSearchPage({super.key, this.initialQuery});
 
-  /// Texto vindo da tela principal. Se for válido, a pesquisa já inicia.
   final String? initialQuery;
 
   @override
@@ -32,7 +30,6 @@ class _RecipeSearchPageState extends State<RecipeSearchPage> {
   List<Recipe> _results = const [];
   String? _errorMessage;
 
-  /// Identifica a consulta mais recente; respostas antigas são descartadas.
   int _requestId = 0;
 
   bool get _isLoading => _status == _SearchStatus.loading;
@@ -43,7 +40,6 @@ class _RecipeSearchPageState extends State<RecipeSearchPage> {
     final initial = validateRecipeQuery(widget.initialQuery);
     if (initial.isValid) {
       _controller.text = initial.term!;
-      // Depois do primeiro frame, para ter acesso ao AppScope.
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _runSearch(initial.term!);
       });
@@ -58,7 +54,7 @@ class _RecipeSearchPageState extends State<RecipeSearchPage> {
   }
 
   void _submit() {
-    if (_isLoading) return; // RF06: evita consultas repetidas.
+    if (_isLoading) return;
 
     final result = validateRecipeQuery(_controller.text);
     if (!result.isValid) {
@@ -97,9 +93,8 @@ class _RecipeSearchPageState extends State<RecipeSearchPage> {
     }
   }
 
-  /// Volta ao formulário vazio.
   void _clear() {
-    _requestId++; // invalida uma resposta pendente
+    _requestId++;
     _controller.clear();
     setState(() {
       _status = _SearchStatus.initial;
@@ -110,7 +105,6 @@ class _RecipeSearchPageState extends State<RecipeSearchPage> {
     _focusNode.requestFocus();
   }
 
-  /// Mantém o texto, volta ao formulário e seleciona o termo para edição.
   void _editQuery() {
     setState(() => _status = _SearchStatus.initial);
     _controller.selection =

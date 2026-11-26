@@ -13,7 +13,6 @@ void main() {
     final requests = <Uri>[];
     await tester.pumpWidget(SaboreApp(api: fakeApi(requests: requests)));
 
-    // RF06: feedback enquanto carrega.
     expect(find.byKey(const Key('loadingView')), findsOneWidget);
 
     await tester.pumpAndSettle();
@@ -21,7 +20,6 @@ void main() {
     expect(find.text('Receitas disponíveis'), findsOneWidget);
     expect(find.text('Classic Margherita Pizza'), findsOneWidget);
     expect(find.text('4,6 / 5'), findsOneWidget);
-    // Sem imagem: alternativa visual.
     expect(find.byIcon(Icons.restaurant), findsWidgets);
     expect(requests, hasLength(1));
   });
@@ -87,17 +85,14 @@ void main() {
     await tester.pumpWidget(SaboreApp(api: fakeApi()));
     await tester.pumpAndSettle();
 
-    // Favoritos vazio é diferente de busca sem resultado.
     await tester.tap(find.byKey(const Key('tabFavorites')));
     await tester.pumpAndSettle();
     expect(find.text('Nenhum favorito'), findsOneWidget);
 
-    // "Explorar receitas" volta para a aba Explorar.
     await tester.tap(find.text('Explorar receitas'));
     await tester.pumpAndSettle();
     expect(find.text('Receitas disponíveis'), findsOneWidget);
 
-    // Favorita pelo card e pelo detalhe (mesma fonte de verdade).
     await tester.tap(find.byKey(const Key('favorite-1')));
     await tester.pump();
     await tester.tap(find.text('Classic Margherita Pizza'));
@@ -109,7 +104,6 @@ void main() {
     expect(find.text('Favoritos'), findsWidgets);
     expect(find.text('Classic Margherita Pizza'), findsOneWidget);
 
-    // Remove tocando no coração.
     await tester.tap(find.byKey(const Key('favorite-1')));
     await tester.pumpAndSettle();
     expect(find.text('Nenhum favorito'), findsOneWidget);

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
 
-/// Círculo verde-claro com ícone/texto, usado nos estados vazios e de erro.
 class _StatusBadge extends StatelessWidget {
   const _StatusBadge({required this.child});
   final Widget child;
@@ -24,7 +23,6 @@ class _StatusBadge extends StatelessWidget {
   }
 }
 
-/// Estado genérico: badge, título, mensagem e ações.
 class StatusView extends StatelessWidget {
   const StatusView({
     super.key,
@@ -69,7 +67,6 @@ class StatusView extends StatelessWidget {
   }
 }
 
-/// RF07 — falha de rede, status HTTP ou corpo incompatível.
 class ErrorStatusView extends StatelessWidget {
   const ErrorStatusView({
     super.key,
@@ -102,7 +99,6 @@ class ErrorStatusView extends StatelessWidget {
   }
 }
 
-/// RF06 — esqueleto de carregamento no formato dos cards.
 class RecipeListSkeleton extends StatelessWidget {
   const RecipeListSkeleton({super.key, this.count = 2, this.showSearchBar = true});
 
@@ -199,7 +195,6 @@ class RecipeListSkeleton extends StatelessWidget {
   }
 }
 
-/// Cabeçalho "Saborê" com a linha divisória, usado nas telas raiz.
 class BrandHeader extends StatelessWidget {
   const BrandHeader({super.key});
 

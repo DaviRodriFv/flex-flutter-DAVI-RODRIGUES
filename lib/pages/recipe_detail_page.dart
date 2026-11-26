@@ -7,10 +7,6 @@ import '../utils/formatters.dart';
 import '../widgets/favorite_button.dart';
 import '../widgets/recipe_image.dart';
 
-/// RF04 — Detalhes da receita selecionada.
-///
-/// Reaproveita o objeto completo já recebido na listagem/pesquisa (ele contém
-/// ingredientes, instruções e demais campos), sem nova chamada à API.
 class RecipeDetailPage extends StatelessWidget {
   const RecipeDetailPage({super.key, required this.recipe});
 
@@ -79,7 +75,6 @@ class RecipeDetailPage extends StatelessWidget {
     );
   }
 
-  /// Tempos separados, calorias e tipos de refeição, quando existirem.
   List<Widget> _buildExtraInfo(BuildContext context) {
     final lines = <String>[
       if (recipe.prepTimeMinutes case final p?) 'Preparo: ${formatMinutes(p)}',
@@ -191,7 +186,8 @@ class _StatTile extends StatelessWidget {
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 10),
+            style:
+                Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 10),
           ),
         ],
       ),
@@ -212,7 +208,8 @@ class _Bullet extends StatelessWidget {
         children: [
           const Padding(
             padding: EdgeInsets.only(top: 8, right: 12),
-            child: CircleAvatar(radius: 2.5, backgroundColor: AppColors.primary),
+            child:
+                CircleAvatar(radius: 2.5, backgroundColor: AppColors.primary),
           ),
           Expanded(
             child: Text(text, style: Theme.of(context).textTheme.bodyLarge),

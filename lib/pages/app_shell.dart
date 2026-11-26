@@ -9,11 +9,6 @@ import '../theme/app_theme.dart';
 import 'favorites_page.dart';
 import 'home_page.dart';
 
-/// Estrutura com barra inferior (Explorar / Favoritos).
-///
-/// Cada aba tem seu próprio [Navigator], então abrir detalhes ou pesquisar
-/// mantém a barra visível e, ao trocar de aba e voltar, a pilha (com a
-/// pesquisa feita) continua lá — RF09.
 class AppShell extends StatefulWidget {
   const AppShell({
     super.key,
@@ -41,13 +36,11 @@ class _AppShellState extends State<AppShell> {
   @override
   void initState() {
     super.initState();
-    // RF01: inicia o carregamento uma única vez, na primeira abertura.
     widget.recipeList.ensureLoaded();
   }
 
   void _selectTab(AppTab tab) {
     if (tab == _current) {
-      // Tocar na aba ativa volta para a tela raiz dela.
       _navigatorKeys[tab]!.currentState?.popUntil((r) => r.isFirst);
       return;
     }

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
 
-/// Imagem da receita com alternativa visual quando a URL falta ou falha.
 class RecipeImage extends StatelessWidget {
   const RecipeImage({
     super.key,

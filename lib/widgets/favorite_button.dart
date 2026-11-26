@@ -4,7 +4,6 @@ import '../models/recipe.dart';
 import '../state/app_scope.dart';
 import '../theme/app_theme.dart';
 
-/// Coração que lê e altera a fonte única de favoritos.
 class FavoriteButton extends StatelessWidget {
   const FavoriteButton({super.key, required this.recipe, this.size = 24});
 
