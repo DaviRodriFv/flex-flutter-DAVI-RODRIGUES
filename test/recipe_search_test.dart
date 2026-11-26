@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:saia_da_5a_serie/pages/recipe_search_page.dart';
+import 'package:saia_da_5a_serie/main.dart';
 import 'package:saia_da_5a_serie/utils/recipe_query.dart';
+
+import 'helpers.dart';
 
 void main() {
   group('validateRecipeQuery', () {
@@ -18,83 +20,103 @@ void main() {
     });
 
     test('remove espaços das pontas e espaços repetidos', () {
-      final r = validateRecipeQuery('   bolo    de   cenoura  ');
+      final r = validateRecipeQuery('   margherita    pizza  ');
       expect(r.isValid, isTrue);
-      expect(r.term, 'bolo de cenoura');
+      expect(r.term, 'margherita pizza');
     });
   });
 
-  group('RecipeSearchPage', () {
-    Future<void> pumpPage(WidgetTester tester) =>
-        tester.pumpWidget(const MaterialApp(home: RecipeSearchPage()));
+  group('Pesquisa (RF03/RF08/RF09)', () {
+    final homeField = find.byKey(const Key('homeSearchField'));
+    final homeButton = find.byKey(const Key('homeSearchButton'));
+    final searchField = find.byKey(const Key('recipeSearchField'));
+    final searchButton = find.byKey(const Key('recipeSearchButton'));
 
-    final field = find.byKey(const Key('recipeSearchField'));
-    final button = find.byKey(const Key('recipeSearchButton'));
+    Future<List<Uri>> openApp(WidgetTester tester) async {
+      usePhoneScreen(tester);
+      final requests = <Uri>[];
+      await tester.pumpWidget(SaboreApp(api: fakeApi(requests: requests)));
+      await tester.pumpAndSettle();
+      return requests;
+    }
 
-    testWidgets('campo tem rótulo', (tester) async {
-      await pumpPage(tester);
-      expect(find.text('Nome da receita'), findsOneWidget);
+    testWidgets('pesquisa a partir da tela principal com termo normalizado',
+        (tester) async {
+      final requests = await openApp(tester);
+
+      await tester.enterText(homeField, '   pizza   ');
+      await tester.tap(homeButton);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Resultados para “pizza”'), findsOneWidget);
+      expect(find.text('Classic Margherita Pizza'), findsOneWidget);
+      expect(requests.last.queryParameters['q'], 'pizza');
     });
 
-    testWidgets('consulta só com espaços mostra erro e não pesquisa',
+    testWidgets('consulta vazia mostra erro e não chama a API',
         (tester) async {
-      await pumpPage(tester);
-      await tester.enterText(field, '   ');
-      await tester.tap(button);
+      final requests = await openApp(tester);
+      await tester.tap(homeButton);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Qual receita você procura?'), findsOneWidget);
+      await tester.enterText(searchField, '    ');
+      await tester.tap(searchButton);
       await tester.pump();
 
       expect(find.text(emptyQueryMessage), findsOneWidget);
-      expect(find.byKey(const Key('recipeSearchedTerm')), findsNothing);
-    });
+      expect(requests.where((u) => u.path == '/recipes/search'), isEmpty);
 
-    testWidgets('consulta válida mostra o termo normalizado e resultados',
-        (tester) async {
-      await pumpPage(tester);
-      await tester.enterText(field, '  bolo  ');
-      await tester.tap(button);
+      // Ao corrigir, o erro some.
+      await tester.enterText(searchField, 'stir');
       await tester.pump();
-
-      expect(find.text('Pesquisando por: "bolo"'), findsOneWidget);
-      expect(find.text('Bolo de cenoura'), findsOneWidget);
       expect(find.text(emptyQueryMessage), findsNothing);
     });
 
-    testWidgets('permite corrigir após erro e pesquisar de novo',
+    testWidgets('sem resultados é diferente de erro e volta à listagem',
         (tester) async {
-      await pumpPage(tester);
-      await tester.enterText(field, '');
-      await tester.tap(button);
-      await tester.pump();
-      expect(find.text(emptyQueryMessage), findsOneWidget);
+      await openApp(tester);
+      await tester.enterText(homeField, 'zzzz987');
+      await tester.tap(homeButton);
+      await tester.pumpAndSettle();
 
-      await tester.enterText(field, 'feijoada');
-      await tester.pump();
-      expect(find.text(emptyQueryMessage), findsNothing);
+      expect(find.text('Nenhum resultado'), findsOneWidget);
+      expect(find.byKey(const Key('errorView')), findsNothing);
 
-      await tester.testTextInput.receiveAction(TextInputAction.search);
-      await tester.pump();
-      expect(find.text('Pesquisando por: "feijoada"'), findsOneWidget);
-
-      await tester.enterText(field, 'torta');
-      await tester.tap(button);
-      await tester.pump();
-      expect(find.text('Pesquisando por: "torta"'), findsOneWidget);
-      expect(find.text('Torta de limão'), findsOneWidget);
+      await tester.tap(find.text('Ver todas as receitas'));
+      await tester.pumpAndSettle();
+      expect(find.text('Receitas disponíveis'), findsOneWidget);
     });
 
-    testWidgets('consulta inválida após uma válida mantém o resultado anterior',
+    testWidgets('limpar pesquisa volta ao formulário', (tester) async {
+      await openApp(tester);
+      await tester.enterText(homeField, 'pizza');
+      await tester.tap(homeButton);
+      await tester.pumpAndSettle();
+
+      final clear = find.byKey(const Key('recipeClearButton'));
+      await tester.ensureVisible(clear);
+      await tester.tap(clear);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Qual receita você procura?'), findsOneWidget);
+      expect(find.text('Classic Margherita Pizza'), findsNothing);
+    });
+
+    testWidgets('voltar do detalhe mantém os resultados da pesquisa',
         (tester) async {
-      await pumpPage(tester);
-      await tester.enterText(field, 'bolo');
-      await tester.tap(button);
-      await tester.pump();
+      await openApp(tester);
+      await tester.enterText(homeField, 'pizza');
+      await tester.tap(homeButton);
+      await tester.pumpAndSettle();
 
-      await tester.enterText(field, '   ');
-      await tester.tap(button);
-      await tester.pump();
+      await tester.tap(find.text('Classic Margherita Pizza'));
+      await tester.pumpAndSettle();
+      expect(find.text('Ingredientes'), findsOneWidget);
 
-      expect(find.text(emptyQueryMessage), findsOneWidget);
-      expect(find.text('Pesquisando por: "bolo"'), findsOneWidget);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.text('Resultados para “pizza”'), findsOneWidget);
     });
   });
 }

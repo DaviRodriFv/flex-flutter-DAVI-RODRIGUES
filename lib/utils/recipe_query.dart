@@ -12,9 +12,7 @@ class RecipeQueryResult {
   bool get isValid => term != null;
 }
 
-const String emptyQueryMessage =
-    'Digite o nome de uma receita para pesquisar (ex.: bolo de cenoura). '
-    'Apenas espaços não são aceitos.';
+const String emptyQueryMessage = 'Digite um nome para pesquisar.';
 
 /// Normaliza e valida o texto digitado pelo usuário.
 ///
